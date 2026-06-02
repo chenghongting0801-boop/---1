@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>开发商申请系统 | 首页</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "SimSun", "Segoe UI", Tahoma, sans-serif;
+            background: #e8edf3;
+            color: #333;
+            font-size: 13px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ========== 顶部标题栏 ========== */
+        .header {
+            background: linear-gradient(135deg, #1a3a6b 0%, #2a5da8 100%);
+            color: #fff;
+            padding: 0 24px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+        }
+
+        .header .logo {
+            width: 32px;
+            height: 32px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 14px;
+            font-size: 18px;
+        }
+
+        .header .title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .header .nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            font-size: 13px;
+        }
+
+        .header .nav-right .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .header .nav-right .user-info:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .header .nav-right .user-avatar {
+            width: 28px;
+            height: 28px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .header .nav-right .datetime {
+            opacity: 0.8;
+            font-size: 12px;
+        }
+
+        .header .nav-right .msg-icon {
+            position: relative;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .header .nav-right .msg-icon:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .header .nav-right .msg-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 8px;
+            height: 8px;
+            background: #e74c3c;
+            border-radius: 50%;
+            border: 1px solid #1a3a6b;
+        }
+
+        /* ========== 主体布局 ========== */
+        .main-layout {
+            display: flex;
+            flex: 1;
+        }
+
+        /* ========== 左侧导航 ========== */
+        .sidebar {
+            width: 220px;
+            background: #fff;
+            box-shadow: 2px 0 6px rgba(0,0,0,0.06);
+            flex-shrink: 0;
+        }
+
+        .sidebar .menu-group {
+            padding: 8px 0;
+        }
+
+        .sidebar .menu-group-title {
+            padding: 10px 20px 6px;
+            font-size: 11px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 20px;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            font-size: 13px;
+        }
+
+        .sidebar .menu-item:hover {
+            background: #f0f5ff;
+            color: #2a5da8;
+        }
+
+        .sidebar .menu-item.active {
+            background: #f0f5ff;
+            color: #2a5da8;
+            border-left-color: #2a5da8;
+            font-weight: 600;
+        }
+
+        .sidebar .menu-item .menu-icon {
+            font-size: 16px;
+            width: 22px;
+            text-align: center;
+        }
+
+        /* 子菜单样式 */
+        .sidebar .sub-menu {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+            background: #fefefe;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .sidebar .sub-menu.open {
+            max-height: 140px;
+        }
+
+        .sidebar .sub-menu .sub-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 20px 10px 46px;
+            color: #5a5a5a;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 12.5px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .sub-menu .sub-menu-item:hover {
+            background: #f0f5ff;
+            color: #2a5da8;
+        }
+
+        .sidebar .sub-menu .sub-menu-item.active-sub {
+            background: #eef3fe;
+            color: #2a5da8;
+            border-left-color: #2a5da8;
+            font-weight: 500;
+        }
+
+        .sidebar .sub-menu .sub-menu-icon {
+            font-size: 14px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-parent {
+            justify-content: space-between;
+        }
+
+        .menu-parent .arrow {
+            margin-left: auto;
+            font-size: 12px;
+            transition: transform 0.2s;
+        }
+
+        .menu-parent .arrow.rotated {
+            transform: rotate(90deg);
+        }
+
+        .sidebar .menu-divider {
+            height: 1px;
+            background: #f0f0f0;
+            margin: 4px 16px;
+        }
+
+        /* ========== 右侧内容区 ========== */
+        .content-area {
+            flex: 1;
+            padding: 20px 24px;
+            overflow-y: auto;
+        }
+
+        /* ========== 欢迎栏 ========== */
+        .welcome-bar {
+            background: linear-gradient(135deg, #2a5da8 0%, #1a3a6b 100%);
+            border-radius: 12px;
+            padding: 15px 32px;
+            color: #fff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 16px rgba(26, 58, 107, 0.25);
+        }
+
+        .dashboard-charts {
+            margin-bottom: 24px;
+        }
+
+        .bottom-grid {
+            margin-bottom: 16px;
+        }
+
+        .welcome-text h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .welcome-text p {
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        .welcome-stats {
+            display: flex;
+            gap: 40px;
+        }
+
+        .welcome-stat {
+            text-align: center;
+        }
+
+        .welcome-stat .stat-num {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .welcome-stat .stat-label {
+            font-size: 12px;
+            opacity: 0.75;
+            margin-top: 4px;
+        }
+
+        /* ========== 图表区域 ========== */
+        .dashboard-charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 20px;
+            align-items: stretch;
+        }
+
+        .chart-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chart-header {
+            padding: 12px 20px;
+            background: #fafcfd;
+            border-bottom: 1px solid #eef2f6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            min-height: 56px;
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a3a6b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-title::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 16px;
+            background: #2a5da8;
+            border-radius: 2px;
+        }
+
+        /* 时间切换按钮组 */
+        .time-tabs {
+            display: flex;
+            gap: 8px;
+            background: #f0f2f5;
+            padding: 3px;
+            border-radius: 24px;
+        }
+
+        .time-tab {
+            padding: 4px 16px;
+            font-size: 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #666;
+            background: transparent;
+            border: none;
+            font-weight: 500;
+        }
+
+        .time-tab:hover {
+            color: #2a5da8;
+        }
+
+        .time-tab.active {
+            background: #2a5da8;
+            color: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .chart-sub {
+            font-size: 12px;
+            color: #8a99b4;
+        }
+
+        /* 图表容器 */
+        .chart-container {
+            width: 100%;
+            padding: 8px;
+            flex: 1;
+            min-height: 180px;
+        }
+
+        /* ========== 下方双栏 ========== */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+
+        .bottom-panel {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+
+        .bottom-panel .panel-head {
+            background: #f5f7fa;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e4e7ed;
+        }
+
+        .bottom-panel .panel-head-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a3a6b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bottom-panel .panel-head-title::before {
+            content: "";
+            display: inline-block;
+            width: 3px;
+            height: 14px;
+            background: #2a5da8;
+            border-radius: 2px;
+        }
+
+        .bottom-panel .panel-head-more {
+            font-size: 12px;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .bottom-panel .panel-head-more:hover {
+            color: #2a5da8;
+        }
+
+        .todo-list {
+            padding: 0;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+
+        .todo-item:hover {
+            background: #f8fafe;
+        }
+
+        .todo-item .todo-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .todo-dot.urgent { background: #e74c3c; }
+        .todo-dot.normal { background: #f39c12; }
+        .todo-dot.low { background: #2a5da8; }
+
+        .todo-item .todo-text {
+            flex: 1;
+            font-size: 13px;
+            color: #444;
+        }
+
+        .todo-item .todo-time {
+            font-size: 11px;
+            color: #bbb;
+            margin-left: 16px;
+            white-space: nowrap;
+        }
+
+        .todo-item .todo-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+
+        .todo-tag.sign { background: #e8f4fd; color: #2a5da8; }
+        .todo-tag.pre-reg { background: #fff3e0; color: #e65100; }
+        .todo-tag.transfer { background: #f3e8fd; color: #6a1b9a; }
+        .todo-tag.query { background: #e8f8ef; color: #2e7d32; }
+
+        .notice-list {
+            padding: 0;
+        }
+
+        .notice-item {
+            padding: 14px 20px;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .notice-item:last-child {
+            border-bottom: none;
+        }
+
+        .notice-item:hover {
+            background: #f8fafe;
+        }
+
+        .notice-item .notice-title {
+            font-size: 13px;
+            color: #444;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notice-item .notice-title .new-tag {
+            background: #e74c3c;
+            color: #fff;
+            font-size: 10px;
+            padding: 0 6px;
+            border-radius: 3px;
+            line-height: 16px;
+        }
+
+        .notice-item .notice-date {
+            font-size: 11px;
+            color: #bbb;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 16px;
+            color: #bbb;
+            font-size: 11px;
+        }
+
+        @media (max-width: 1000px) {
+            .dashboard-charts {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .chart-container {
+                min-height: 180px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+            .welcome-stats {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">🏛️</div>
+    <div class="title">开发商申请系统</div>
+    <div class="nav-right">
+        <div class="datetime" id="headerTime"></div>
+        <div class="msg-icon">🔔<div class="msg-badge"></div></div>
+        <div class="user-info"><div class="user-avatar">👤</div><span>中海时光之境</span></div>
+    </div>
+</div>
+
+<div class="main-layout">
+    <div class="sidebar">
+        <div class="menu-group">
+            <div class="menu-group-title">业务办理</div>
+            <div class="menu-item" data-menu="home">
+                <span class="menu-icon">🏠</span>
+                <span>首页</span>
+            </div>
+            <div class="menu-item menu-parent" id="contractParent">
+                <span class="menu-icon">📎</span>
+                <span>附件合同</span>
+                <span class="arrow">▶</span>
+            </div>
+            <ul class="sub-menu" id="contractSubMenu">
+    <li class="sub-menu-item" data-sub="query">
+        <span class="sub-menu-icon">🔍</span>
+        <span>附件查询</span>
+    </li>
+    <li class="sub-menu-item" data-sub="sign">
+        <span class="sub-menu-icon">✍️</span>
+        <span>附件签署</span>
+    </li>
+</ul>
+            <div class="menu-item" data-menu="pre-reg">
+                <span class="menu-icon">📋</span>
+                <span>商品房预告登记</span>
+            </div>
+            <div class="menu-item" data-menu="transfer">
+                <span class="menu-icon">🔄</span>
+                <span>商品房转移登记</span>
+            </div>
+        </div>
+        <div class="menu-divider"></div>
+        <div class="menu-group">
+            <div class="menu-group-title">系统管理</div>
+            <div class="menu-item" data-menu="stats"><span class="menu-icon">📊</span><span>业务统计</span></div>
+            <div class="menu-item" data-menu="settings"><span class="menu-icon">⚙️</span><span>系统设置</span></div>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <div class="welcome-bar">
+            <div class="welcome-text">
+                <h2 id="welcomeTitle">欢迎使用开发商申请系统</h2>
+                <p id="welcomeDesc">高效办理 · 安全可靠 · 一站式服务</p>
+            </div>
+            <div class="welcome-stats">
+                <div class="welcome-stat"><div class="stat-num" id="statToday">24</div><div class="stat-label">今日办理</div></div>
+                <div class="welcome-stat"><div class="stat-num" id="statPending">7</div><div class="stat-label">待处理</div></div>
+                <div class="welcome-stat"><div class="stat-num" id="statDone">158</div><div class="stat-label">本月已完成</div></div>
+            </div>
+        </div>
+
+        <div class="dashboard-charts">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">业务趋势统计</div>
+                    <div class="time-tabs" id="trendTimeTabs">
+                        <button class="time-tab active" data-period="week">周</button>
+                        <button class="time-tab" data-period="month">月</button>
+                        <button class="time-tab" data-period="year">年</button>
+                    </div>
+                </div>
+                <div id="trendChart" class="chart-container"></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">业务类型分布</div>
+                    <div class="chart-sub">近30天累计占比</div>
+                </div>
+                <div id="pieChart" class="chart-container"></div>
+            </div>
+        </div>
+
+        <div class="bottom-grid">
+            <div class="bottom-panel">
+                <div class="panel-head">
+                    <div class="panel-head-title">待办事项</div>
+                    <div class="panel-head-more">查看全部 ›</div>
+                </div>
+                <div class="todo-list">
+                    <div class="todo-item"><div class="todo-dot urgent"></div><div class="todo-text">锦绣华庭HT2026003合同附件待签署</div><span class="todo-tag sign">签署</span><div class="todo-time"></div></div>
+                    <div class="todo-item"><div class="todo-dot urgent"></div><div class="todo-text">翡翠城HT2026005预告登记待处理</div><span class="todo-tag pre-reg">预告</span><div class="todo-time"></div></div>
+                    <div class="todo-item"><div class="todo-dot normal"></div><div class="todo-text">云顶花园HT2026007转移登记待处理</div><span class="todo-tag transfer">转移</span><div class="todo-time"></div></div>
+                    <div class="todo-item"><div class="todo-dot normal"></div><div class="todo-text">碧水湾HT2026008合同附件待签署</div><span class="todo-tag query">查询</span><div class="todo-time"></div></div>
+                    <div class="todo-item"><div class="todo-dot low"></div><div class="todo-text">龙湖天街HT2026010合同附件待签署</div><span class="todo-tag sign">签署</span><div class="todo-time"></div></div>
+                </div>
+            </div>
+            <div class="bottom-panel">
+                <div class="panel-head">
+                    <div class="panel-head-title">系统通知</div>
+                    <div class="panel-head-more">查看全部 ›</div>
+                </div>
+                <div class="notice-list">
+                    <div class="notice-item"><div class="notice-title"><span class="new-tag">NEW</span>关于优化商品房预告登记流程的通知</div><div class="notice-date">2026-05-25</div></div>
+                    <div class="notice-item"><div class="notice-title"><span class="new-tag">NEW</span>附件签署功能升级：新增批量签署支持</div><div class="notice-date">2026-05-24</div></div>
+                    <div class="notice-item"><div class="notice-title">商品房转移登记审批时限调整公告</div><div class="notice-date">2026-05-22</div></div>
+                    <div class="notice-item"><div class="notice-title">系统维护通知：5月20日凌晨2:00-4:00</div><div class="notice-date">2026-05-19</div></div>
+                    <div class="notice-item"><div class="notice-title">不动产登记电子证照启用通知</div><div class="notice-date">2026-05-15</div></div>
+                </div>
+            </div>
+        </div>
+        <div class="footer">开发商申请系统 v2.0 © 2026 天津金宇信息技术有限公司 版权所有</div>
+    </div>
+</div>
+
+<script>
+    // 时间显示
+    function updateTime() {
+        const now = new Date();
+        const weekNames = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        const h = String(now.getHours()).padStart(2, '0');
+        const min = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        const w = weekNames[now.getDay()];
+        document.getElementById('headerTime').textContent = `${y}-${m}-${d} ${w} ${h}:${min}:${s}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // ========== 趋势图表数据（周/月/年） ==========
+    // 周数据: 最近7天（已有的）
+    const weekDays = [];
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        weekDays.push(`${d.getMonth()+1}/${d.getDate()}`);
+    }
+    const weekSign = [8, 12, 9, 14, 18, 22, 20];
+    const weekPre = [5, 7, 6, 10, 11, 15, 13];
+    const weekTransfer = [4, 5, 7, 9, 10, 12, 11];
+
+    // 月数据: 最近5周（模拟四周数据 + 本周趋势）
+    const monthLabels = ['2026.01', '2026.02', '2026.03', '2026.04', '2026.05'];
+    const monthSign = [42, 58, 63, 71, 68];
+    const monthPre = [28, 34, 39, 47, 44];
+    const monthTransfer = [23, 29, 35, 42, 40];
+
+    // 年数据: 最近6个月（模拟）
+    const yearLabels = ['2025.10', '2025.11', '2025.12', '2026.01', '2026.02', '2026.03'];
+    const yearSign = [186, 205, 234, 278, 312, 298];
+    const yearPre = [112, 128, 145, 167, 189, 182];
+    const yearTransfer = [98, 107, 124, 146, 168, 159];
+
+    // 初始化趋势图
+    const trendChart = echarts.init(document.getElementById('trendChart'));
+    
+    // 饼图数据（保持总量基于全年累计示意，也可动态，但为简单基于已有总量）
+    const totalSign = weekSign.reduce((a,b)=>a+b,0);
+    const totalPre = weekPre.reduce((a,b)=>a+b,0);
+    const totalTransfer = weekTransfer.reduce((a,b)=>a+b,0);
+    
+    // 饼图初始化
+    const pieChart = echarts.init(document.getElementById('pieChart'));
+    pieChart.setOption({
+        tooltip: { trigger: 'item', formatter: '{b}: {d}% ({c}件)' },
+        legend: { 
+            orient: 'horizontal',
+            right: 20,
+            top: 2,
+            itemWidth: 25,
+            itemHeight: 12
+        },
+        series: [{
+            name: '业务占比', 
+            type: 'pie', 
+            radius: '55%', 
+            center: ['55%', '54%'],
+            data: [
+                { value: totalSign, name: '附件合同签署', itemStyle: { color: '#2a5da8' } },
+                { value: totalPre, name: '预告登记', itemStyle: { color: '#e68a2e' } },
+                { value: totalTransfer, name: '转移登记', itemStyle: { color: '#6a1b9a' } }
+            ],
+            label: { show: true, formatter: '{b}: {d}%' },
+            emphasis: { scale: true }
+        }]
+    });
+
+    // 通用渲染趋势图函数
+    function renderTrend(period) {
+        let xAxisData, seriesSign, seriesPre, seriesTransfer;
+        let yName = '业务量 (件)';
+        
+        switch(period) {
+            case 'week':
+                xAxisData = weekDays;
+                seriesSign = weekSign;
+                seriesPre = weekPre;
+                seriesTransfer = weekTransfer;
+                break;
+            case 'month':
+                xAxisData = monthLabels;
+                seriesSign = monthSign;
+                seriesPre = monthPre;
+                seriesTransfer = monthTransfer;
+                break;
+            case 'year':
+                xAxisData = yearLabels;
+                seriesSign = yearSign;
+                seriesPre = yearPre;
+                seriesTransfer = yearTransfer;
+                break;
+            default:
+                xAxisData = weekDays;
+                seriesSign = weekSign;
+                seriesPre = weekPre;
+                seriesTransfer = weekTransfer;
+        }
+        
+        trendChart.setOption({
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+            legend: { data: ['附件合同签署', '预告登记', '转移登记'], right: 20, top: 2, itemWidth: 25, itemHeight: 12 },
+            grid: { left: '8%', right: '5%', top: '24%', bottom: '5%', containLabel: true },
+            xAxis: { type: 'category', data: xAxisData, axisLabel: { rotate: period === 'week' ? 0 : 0, interval: 0 } },
+            yAxis: { type: 'value', name: yName },
+            series: [
+                { name: '附件合同签署', type: 'bar', data: seriesSign, itemStyle: { borderRadius: [4,4,0,0], color: '#2a5da8' }, barWidth: period === 'year' ? '20%' : '25%' },
+                { name: '预告登记', type: 'bar', data: seriesPre, itemStyle: { borderRadius: [4,4,0,0], color: '#e68a2e' }, barWidth: period === 'year' ? '20%' : '25%' },
+                { name: '转移登记', type: 'bar', data: seriesTransfer, itemStyle: { borderRadius: [4,4,0,0], color: '#6a1b9a' }, barWidth: period === 'year' ? '20%' : '25%' }
+            ]
+        });
+    }
+
+    // 初始化周视图
+    renderTrend('week');
+
+    // 绑定时间切换按钮事件
+    const timeBtns = document.querySelectorAll('#trendTimeTabs .time-tab');
+    timeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // 更新按钮样式
+            timeBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const period = btn.getAttribute('data-period');
+            renderTrend(period);
+        });
+    });
+
+    window.addEventListener('resize', () => { trendChart.resize(); pieChart.resize(); });
+
+    // ========== 菜单交互（保持不变） ==========
+    const moduleMap = {
+        'sign': { title: '附件签署', desc: '在线签署商品房合同附件，支持电子签名与批量签署。' },
+        'query': { title: '附件查询', desc: '按合同号、许可证号等条件查询附件签署状态及详情。' },
+        'pre-reg': { title: '商品房预告登记', desc: '办理商品房预告登记申请、审核与登记证明出具。' },
+        'transfer': { title: '商品房转移登记', desc: '办理商品房所有权转移登记，完成产权变更手续。' },
+        'home': { title: '欢迎使用开发商申请系统', desc: '高效办理 · 安全可靠 · 一站式服务' },
+        'stats': { title: '业务统计', desc: '展示各项业务办理数据与分析图表。' },
+        'settings': { title: '系统设置', desc: '系统参数配置、权限管理与日志查看。' }
+    };
+
+    function updateWelcome(moduleKey) {
+        const info = moduleMap[moduleKey] || moduleMap['home'];
+        document.getElementById('welcomeTitle').innerText = info.title;
+        document.getElementById('welcomeDesc').innerText = info.desc;
+    }
+
+    function clearActive() {
+        document.querySelectorAll('.sidebar .menu-item').forEach(i => i.classList.remove('active'));
+        document.querySelectorAll('.sub-menu-item').forEach(i => i.classList.remove('active-sub'));
+    }
+
+    function setActiveModule(module) {
+        clearActive();
+        if (module === 'home') {
+            document.querySelector('.menu-item[data-menu="home"]')?.classList.add('active');
+            updateWelcome('home');
+        } else if (module === 'sign' || module === 'query') {
+            document.querySelector(`.sub-menu-item[data-sub="${module}"]`)?.classList.add('active-sub');
+            const subMenu = document.getElementById('contractSubMenu');
+            const arrow = document.querySelector('#contractParent .arrow');
+            if (subMenu && !subMenu.classList.contains('open')) {
+                subMenu.classList.add('open');
+                arrow?.classList.add('rotated');
+            }
+            document.getElementById('contractParent')?.classList.add('active');
+            updateWelcome(module);
+        } else {
+            document.querySelector(`.menu-item[data-menu="${module}"]`)?.classList.add('active');
+            updateWelcome(module);
+            const subMenu = document.getElementById('contractSubMenu');
+            const arrow = document.querySelector('#contractParent .arrow');
+            if (subMenu?.classList.contains('open')) {
+                subMenu.classList.remove('open');
+                arrow?.classList.remove('rotated');
+            }
+            document.getElementById('contractParent')?.classList.remove('active');
+        }
+    }
+
+  function handleClick(module) {
+    // 附件查询 → 商品房合同查询.html
+    if (module === 'query') {
+        window.location.href = '商品房合同查询.html';
+        return;
+    }
+    // 附件签署 → 附件签署.html
+    if (module === 'sign') {
+        window.location.href = '附件签署.html';
+        return;
+    }
+    // 其他模块保持原来的弹窗提示
+    alert(`即将进入【${moduleMap[module]?.title || module}】模块\n（演示页面）`);
+    setActiveModule(module);
+}
+
+    document.querySelector('.menu-item[data-menu="home"]')?.addEventListener('click', () => handleClick('home'));
+    document.querySelector('.menu-item[data-menu="pre-reg"]')?.addEventListener('click', () => handleClick('pre-reg'));
+    document.querySelector('.menu-item[data-menu="transfer"]')?.addEventListener('click', () => handleClick('transfer'));
+    document.querySelector('.menu-item[data-menu="stats"]')?.addEventListener('click', () => handleClick('stats'));
+    document.querySelector('.menu-item[data-menu="settings"]')?.addEventListener('click', () => handleClick('settings'));
+    document.querySelector('.sub-menu-item[data-sub="sign"]')?.addEventListener('click', () => handleClick('sign'));
+    document.querySelector('.sub-menu-item[data-sub="query"]')?.addEventListener('click', () => handleClick('query'));
+    
+    document.getElementById('contractParent')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const subMenu = document.getElementById('contractSubMenu');
+        const arrow = document.querySelector('#contractParent .arrow');
+        subMenu?.classList.toggle('open');
+        arrow?.classList.toggle('rotated');
+        if (!subMenu?.classList.contains('open') && !document.querySelector('.sub-menu-item.active-sub')) {
+            document.getElementById('contractParent')?.classList.remove('active');
+        } else if (subMenu?.classList.contains('open')) {
+            document.getElementById('contractParent')?.classList.add('active');
+        }
+    });
+
+    document.querySelectorAll('.todo-item').forEach(el => el.addEventListener('click', () => alert('进入待办详情')));
+    document.querySelectorAll('.notice-item').forEach(el => el.addEventListener('click', () => alert('查看通知详情')));
+    document.querySelectorAll('.panel-head-more').forEach(btn => btn.addEventListener('click', () => alert('查看全部列表')));
+
+    function animateNumber(el, target, duration) {
+        let start = 0;
+        const step = target / (duration / 16);
+        const timer = setInterval(() => {
+            start += step;
+            if (start >= target) { start = target; clearInterval(timer); }
+            el.textContent = Math.floor(start);
+        }, 16);
+    }
+
+    window.addEventListener('load', () => {
+        setActiveModule('home');
+        animateNumber(document.getElementById('statToday'), 24, 800);
+        animateNumber(document.getElementById('statPending'), 7, 600);
+        animateNumber(document.getElementById('statDone'), 158, 1000);
+    });
+</script>
+</body>
+</html>

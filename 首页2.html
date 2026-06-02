@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>不动产登记开发商申请系统</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --primary: #1469ff;
+      --primary-2: #00c2ff;
+      --primary-3: #625bff;
+      --success: #18b978;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #172033;
+      --muted: #6b7890;
+      --line: #e5edf7;
+      --card: rgba(255, 255, 255, 0.92);
+      --shadow: 0 18px 45px rgba(25, 75, 130, 0.12);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(20, 105, 255, 0.13), transparent 28%),
+        radial-gradient(circle at 85% 18%, rgba(0, 194, 255, 0.16), transparent 26%),
+        linear-gradient(180deg, #eef6ff 0%, #f6f9fd 46%, #edf3fa 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(20,105,255,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20,105,255,.055) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.75), transparent 70%);
+    }
+
+    .app { width: min(1480px, 100%); margin: 0 auto; padding: 22px 28px 36px; }
+
+    .topbar {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 12px 20px;
+      border: 1px solid rgba(210, 224, 242, .9);
+      border-radius: 24px;
+      background: rgba(255,255,255,.82);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 16px;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 280px; }
+    .logo {
+      width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px;
+      color: #fff; font-weight: 800; letter-spacing: .5px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      box-shadow: 0 12px 28px rgba(20, 105, 255, .28);
+    }
+    .brand h1 { font-size: 19px; line-height: 1.15; letter-spacing: .5px; white-space: nowrap; }
+    .brand span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+
+    .nav { display: flex; justify-content: center; gap: 8px; flex: 1; overflow-x: auto; }
+    .nav button {
+      border: none; cursor: pointer; color: #475569; background: transparent; font-size: 14px;
+      padding: 10px 14px; border-radius: 999px; transition: .22s ease; white-space: nowrap; font-family: inherit;
+    }
+    .nav button.active, .nav button:hover { color: var(--primary); background: rgba(20,105,255,.08); }
+
+    .user { display: flex; align-items: center; gap: 10px; min-width: 210px; justify-content: flex-end; }
+    .notice-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff;
+      display: grid; place-items: center; color: var(--primary); box-shadow: 0 8px 18px rgba(25,75,130,.08);
+    }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700;
+      background: linear-gradient(135deg, #22c1c3, var(--primary));
+    }
+    .user-info p { font-size: 14px; font-weight: 700; }
+    .user-info span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .main-layout { display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: 22px; margin-top: 22px; align-items: start; }
+    .sidebar {
+      position: sticky; top: 110px; min-height: calc(100vh - 132px); padding: 14px 0;
+      border: 1px solid rgba(210,224,242,.95); border-radius: 24px; background: rgba(255,255,255,.82);
+      backdrop-filter: blur(18px); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .menu-group-title { padding: 12px 20px 8px; font-size: 12px; color: #94a3b8; letter-spacing: 1px; }
+    .menu-item, .sub-menu-item {
+      display: flex; align-items: center; gap: 10px; padding: 13px 18px; margin: 4px 12px;
+      border-radius: 15px; color: #475569; cursor: pointer; transition: .22s ease; border: 1px solid transparent; font-size: 14px;
+    }
+    .menu-item:hover, .menu-item.active, .sub-menu-item:hover, .sub-menu-item.active-sub {
+      color: var(--primary); background: rgba(20,105,255,.08); border-color: rgba(20,105,255,.12);
+    }
+    .menu-icon, .sub-menu-icon {
+      width: 28px; height: 28px; display: grid; place-items: center; border-radius: 10px; background: rgba(20,105,255,.08);
+    }
+    .menu-parent .arrow { margin-left: auto; font-size: 12px; transition: .22s ease; }
+    .menu-parent .arrow.rotated { transform: rotate(90deg); }
+    .sub-menu { list-style: none; max-height: 0; overflow: hidden; transition: max-height .3s ease; }
+    .sub-menu.open { max-height: 150px; }
+    .sub-menu-item { margin-left: 24px; font-size: 13px; padding: 11px 14px; }
+    .menu-divider { height: 1px; background: #eaf1f9; margin: 12px 20px; }
+    .content-area { min-width: 0; }
+
+    .page-view { display: none; animation: fadeIn .25s ease both; }
+    .page-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero {
+      position: relative; overflow: hidden; min-height: 330px; border-radius: 32px; padding: 38px;
+      background: linear-gradient(115deg, rgba(255,255,255,.96) 0%, rgba(239,247,255,.9) 46%, rgba(220,239,255,.92) 100%);
+      border: 1px solid rgba(210,224,242,.9); box-shadow: var(--shadow);
+    }
+    .hero::before {
+      content: ""; position: absolute; right: -80px; top: -80px; width: 470px; height: 470px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,194,255,.35), rgba(20,105,255,.08) 46%, transparent 68%);
+    }
+    .hero-content { position: relative; z-index: 1; width: min(720px, 100%); }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; color: var(--primary); background: rgba(20,105,255,.08);
+      border: 1px solid rgba(20,105,255,.14); border-radius: 999px; padding: 8px 13px; font-size: 13px; margin-bottom: 18px;
+    }
+    .hero h2 { font-size: clamp(31px, 4.4vw, 52px); line-height: 1.18; letter-spacing: 1px; margin-bottom: 16px; }
+    .hero h2 b { color: transparent; background: linear-gradient(135deg, var(--primary), var(--primary-2)); -webkit-background-clip: text; background-clip: text; }
+    .hero p, .module-head p { color: var(--muted); line-height: 1.9; font-size: 15px; max-width: 760px; }
+    .hero-actions, .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+    .btn {
+      border: 0; cursor: pointer; border-radius: 14px; padding: 12px 18px; font-weight: 700; font-size: 14px;
+      transition: .22s ease; white-space: nowrap; font-family: inherit;
+    }
+    .btn.primary { color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-2)); box-shadow: 0 14px 28px rgba(20,105,255,.25); }
+    .btn.ghost { color: var(--primary); background: #fff; border: 1px solid rgba(20,105,255,.18); }
+    .btn.danger { color: #fff; background: linear-gradient(135deg, #ef4444, #fb7185); }
+    .btn.disabled, .btn:disabled { color: #94a3b8; background: #eef2f7; border: 1px solid #e2e8f0; cursor: not-allowed; box-shadow: none; }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); }
+
+    .hero-panel {
+      position: absolute; z-index: 2; right: 42px; top: 54px; width: 390px; padding: 18px; border-radius: 24px;
+      background: rgba(255,255,255,.8); border: 1px solid rgba(210,224,242,.9); backdrop-filter: blur(20px); box-shadow: 0 22px 45px rgba(20,105,255,.13);
+    }
+    .panel-title, .section-title, .module-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+    .panel-title { align-items: center; }
+    .panel-title strong { font-size: 16px; }
+    .panel-title span { color: var(--success); font-size: 12px; }
+    .section-title h3 { font-size: 20px; }
+    .section-title span { color: var(--muted); font-size: 13px; }
+
+    .flow { display: grid; gap: 10px; }
+    .flow-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #f7fbff; border: 1px solid #e7f0fb; }
+    .flow-icon { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-2)); flex: 0 0 auto; }
+    .flow-item p { font-size: 14px; font-weight: 700; }
+    .flow-item span { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+
+    .grid { display: grid; gap: 18px; }
+    .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 22px 0; }
+    .card { background: var(--card); border: 1px solid rgba(210,224,242,.95); border-radius: var(--radius); box-shadow: var(--shadow); backdrop-filter: blur(18px); }
+    .section, .module { padding: 22px; }
+    .module { margin-top: 0; }
+    .stat-card { position: relative; overflow: hidden; padding: 22px; min-height: 128px; }
+    .stat-card::after { content: ""; position: absolute; right: -28px; bottom: -34px; width: 118px; height: 118px; border-radius: 50%; background: rgba(20,105,255,.08); }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .stat-top span { color: var(--muted); font-size: 13px; }
+    .stat-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 13px; color: var(--primary); background: rgba(20,105,255,.08); }
+    .stat-card strong { display: block; font-size: 31px; letter-spacing: .5px; }
+    .stat-card em { display: block; margin-top: 8px; color: var(--success); font-size: 13px; font-style: normal; }
+
+    .chart-grid { grid-template-columns: 1fr 1fr; margin: 22px 0; }
+    .chart-card { padding: 0; overflow: hidden; min-height: 315px; }
+    .chart-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #edf2f8; background: rgba(248,251,255,.82); }
+    .chart-title { color: #1d4f91; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .chart-title::before { content: ""; width: 4px; height: 16px; border-radius: 99px; background: linear-gradient(180deg, var(--primary), var(--primary-2)); }
+    .chart-sub { color: var(--muted); font-size: 13px; }
+    .chart-container { width: 100%; height: 250px; padding: 8px 12px 14px; }
+    .time-tabs { display: flex; gap: 6px; background: #eef4fb; border-radius: 999px; padding: 4px; }
+    .time-tab { border: 0; background: transparent; border-radius: 999px; padding: 6px 14px; cursor: pointer; color: #64748b; font-weight: 800; }
+    .time-tab.active { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 8px 18px rgba(20,105,255,.18); }
+
+    .bottom { grid-template-columns: 1fr 1fr; margin-top: 18px; }
+    .todo-list, .mini-list { display: grid; gap: 12px; }
+    .todo { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 15px; border-radius: 16px; background: #f8fbff; border: 1px solid #e7f0fb; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 6px rgba(20,105,255,.08); }
+    .todo p { font-size: 14px; font-weight: 700; }
+    .todo span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .tag, .status { display: inline-flex; align-items: center; justify-content: center; padding: 5px 9px; border-radius: 999px; color: var(--primary); background: rgba(20,105,255,.08); font-size: 12px; white-space: nowrap; font-weight: 700; }
+    .tag.warn, .status.warn { color: var(--warning); background: rgba(245,158,11,.1); }
+    .tag.ok, .status.ok { color: var(--success); background: rgba(24,185,120,.1); }
+    .tag.danger, .status.danger { color: var(--danger); background: rgba(239,68,68,.1); }
+    .status.gray { color: #64748b; background: #eef2f7; }
+    .mini-item { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #edf2f8; }
+    .mini-item:last-child { border-bottom: 0; }
+    .mini-item p { font-size: 14px; font-weight: 700; }
+    .mini-item span { color: var(--muted); font-size: 12px; }
+
+    .breadcrumb { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+    .breadcrumb b { color: var(--primary); }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .tab-btn { border: 1px solid #dbe8f6; background: #fff; color: #475569; border-radius: 999px; padding: 10px 16px; cursor: pointer; font-weight: 700; transition: .2s ease; font-family: inherit; }
+    .tab-btn.active { color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-2)); border-color: transparent; box-shadow: 0 10px 22px rgba(20,105,255,.18); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn .25s ease both; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .field { display: grid; gap: 7px; }
+    .field label { color: #334155; font-size: 13px; font-weight: 700; }
+    .field label b { color: var(--danger); margin-left: 3px; }
+    .field input, .field select { width: 100%; border: 1px solid #dbe8f6; background: #fff; color: var(--text); border-radius: 13px; padding: 12px 13px; outline: none; transition: .2s ease; font-family: inherit; }
+    .field input:focus, .field select:focus { border-color: rgba(20,105,255,.45); box-shadow: 0 0 0 4px rgba(20,105,255,.08); }
+    .tips { padding: 14px 16px; border-radius: 16px; background: #f7fbff; border: 1px dashed #cfe1f5; color: #475569; line-height: 1.75; font-size: 13px; margin-bottom: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 980px; border-collapse: collapse; }
+    th, td { padding: 14px 12px; border-bottom: 1px solid #edf2f8; text-align: left; font-size: 13px; vertical-align: middle; }
+    th { color: #475569; background: #f7fbff; font-weight: 800; }
+    td { color: #26354c; }
+    .link-action { color: var(--primary); font-weight: 800; cursor: pointer; }
+    .link-muted { color: #94a3b8; font-weight: 800; cursor: not-allowed; }
+    .link-danger { color: var(--danger); font-weight: 800; cursor: pointer; }
+
+    .detail-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .detail-card { border: 1px solid #e6eef8; background: #fff; border-radius: 20px; padding: 18px; }
+    .detail-card h4 { font-size: 17px; margin-bottom: 14px; }
+    .info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .info-item { padding: 12px; border-radius: 14px; background: #f8fbff; border: 1px solid #edf3fb; }
+    .info-item span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .info-item strong { font-size: 14px; color: #1f2a3d; }
+    .upload-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .upload-box { min-height: 155px; border: 1px dashed #b9cdec; border-radius: 18px; background: linear-gradient(180deg, #fbfdff, #f5f9ff); display: grid; place-items: center; text-align: center; padding: 16px; color: var(--muted); }
+    .upload-box strong { display: block; color: #26354c; margin-bottom: 8px; }
+    .upload-box span { font-size: 12px; line-height: 1.6; }
+    .attachment-list { display: grid; gap: 10px; margin-top: 14px; }
+    .attachment-item { display: grid; grid-template-columns: 1fr 110px auto; gap: 10px; align-items: center; padding: 12px; border-radius: 14px; background: #f8fbff; border: 1px solid #edf3fb; }
+    .attachment-item p { font-weight: 700; font-size: 13px; }
+    .attachment-item span { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .sign-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+    .sign-list { display: grid; gap: 12px; }
+    .sign-person { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; background: #f8fbff; border: 1px solid #edf3fb; }
+    .sign-person p { font-weight: 800; font-size: 14px; }
+    .sign-person span { color: var(--muted); font-size: 12px; display: block; margin-top: 4px; }
+    .screen-flow { display: grid; gap: 10px; counter-reset: substep; }
+    .screen-step { position: relative; padding: 13px 13px 13px 46px; border-radius: 15px; background: #f8fbff; border: 1px solid #edf3fb; }
+    .screen-step::before { counter-increment: substep; content: counter(substep); position: absolute; left: 13px; top: 13px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 12px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+    .screen-step strong { display: block; font-size: 13px; margin-bottom: 4px; }
+    .screen-step span { color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    @media (max-width: 1240px) {
+      .main-layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; min-height: auto; }
+      .chart-grid, .bottom, .sign-layout { grid-template-columns: 1fr; }
+      .hero-panel { display: none; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid, .info-grid, .upload-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .app { padding: 14px; }
+      .topbar { align-items: flex-start; flex-direction: column; padding: 16px; position: static; }
+      .brand { min-width: 0; }
+      .brand h1 { white-space: normal; }
+      .nav { width: 100%; justify-content: flex-start; }
+      .user { width: 100%; justify-content: flex-start; min-width: 0; }
+      .hero { padding: 26px; border-radius: 24px; }
+      .stats, .form-grid, .info-grid, .upload-grid { grid-template-columns: 1fr; }
+      .section-title, .module-head { align-items: flex-start; flex-direction: column; }
+      .attachment-item, .sign-person { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">RE</div>
+        <div>
+          <h1>不动产登记开发商申请系统<span>Real Estate Registration Service Platform</span></h1>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="active" data-page="home" onclick="showPage('home')">系统首页</button>
+        <button data-page="contract" onclick="showPage('contract')">附件签署</button>
+        <button data-page="notice" onclick="showPage('notice')">商品房预告登记</button>
+        <button data-page="transfer" onclick="showPage('transfer')">商品房转移登记</button>
+      </nav>
+      <div class="user">
+        <div class="notice-btn">🔔</div>
+        <div class="avatar">企</div>
+        <div class="user-info"><p>开发商内勤</p><span id="headerTime">--</span></div>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <aside class="sidebar">
+        <div class="menu-group">
+          <div class="menu-group-title">业务办理</div>
+          <div class="menu-item active" data-menu="home" onclick="showPage('home')"><span class="menu-icon">🏠</span><span>首页</span></div>
+          <div class="menu-item menu-parent" id="contractParent" onclick="toggleContractMenu(event)"><span class="menu-icon">📎</span><span>附件合同</span><span class="arrow" id="contractArrow">▶</span></div>
+          <ul class="sub-menu" id="contractSubMenu">
+            <li class="sub-menu-item" data-sub="query" onclick="showPage('contract'); activateTab('query')"><span class="sub-menu-icon">🔍</span><span>附件查询</span></li>
+            <li class="sub-menu-item" data-sub="sign" onclick="showPage('contract'); activateTab('apply')"><span class="sub-menu-icon">✍️</span><span>附件签署</span></li>
+          </ul>
+          <div class="menu-item" data-menu="notice" onclick="showPage('notice')"><span class="menu-icon">📋</span><span>商品房预告登记</span></div>
+          <div class="menu-item" data-menu="transfer" onclick="showPage('transfer')"><span class="menu-icon">🔄</span><span>商品房转移登记</span></div>
+        </div>
+        <div class="menu-divider"></div>
+        <div class="menu-group">
+          <div class="menu-group-title">系统管理</div>
+          <div class="menu-item" data-menu="stats" onclick="showPage('home')"><span class="menu-icon">📊</span><span>业务统计</span></div>
+          <div class="menu-item" data-menu="settings" onclick="alert('系统设置模块待开发')"><span class="menu-icon">⚙️</span><span>系统设置</span></div>
+        </div>
+      </aside>
+
+      <main class="content-area">
+        <section class="page-view active" id="page-home">
+          <section class="hero">
+            <div class="hero-content">
+              <div class="eyebrow">● 智慧登记 · 在线申报 · 全程追踪</div>
+              <h2>让开发商登记申请进入<br><b>一站式数字办理</b>时代</h2>
+              <p>面向房地产开发企业，整合附件合同、商品房预告登记、商品房转移登记等核心业务，实现材料线上提交、状态实时跟踪、结果统一反馈，提升登记申请效率和业务协同水平。</p>
+              <div class="hero-actions"><button class="btn primary" onclick="showPage('contract')">进入附件签署</button><button class="btn ghost" onclick="showPage('notice')">发起预告登记</button></div>
+            </div>
+            <div class="hero-panel">
+              <div class="panel-title"><strong>平台办理链路</strong><span>在线运行中</span></div>
+              <div class="flow">
+                <div class="flow-item"><div class="flow-icon">1</div><div><p>企业身份认证</p><span>开发商账号与项目权限校验</span></div></div>
+                <div class="flow-item"><div class="flow-icon">2</div><div><p>业务在线申报</p><span>附件签署、预告登记、转移登记集中办理</span></div></div>
+                <div class="flow-item"><div class="flow-icon">3</div><div><p>结果统一反馈</p><span>进度跟踪、结果通知、合同下载</span></div></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="grid stats">
+            <div class="card stat-card"><div class="stat-top"><span>今日办理</span><div class="stat-icon">📄</div></div><strong id="statToday">24</strong><em>较昨日 +12.6%</em></div>
+            <div class="card stat-card"><div class="stat-top"><span>待处理</span><div class="stat-icon">⚠</div></div><strong id="statPending">7</strong><em style="color: var(--warning);">需及时处理</em></div>
+            <div class="card stat-card"><div class="stat-top"><span>本月已完成</span><div class="stat-icon">✓</div></div><strong id="statDone">158</strong><em>办结率 96.8%</em></div>
+            <div class="card stat-card"><div class="stat-top"><span>电子签章合同</span><div class="stat-icon">✦</div></div><strong>8,902</strong><em>全程留痕可追溯</em></div>
+          </section>
+
+          <section class="grid chart-grid">
+            <div class="card chart-card"><div class="chart-header"><div class="chart-title">业务趋势统计</div><div class="time-tabs" id="trendTimeTabs"><button class="time-tab active" data-period="week">周</button><button class="time-tab" data-period="month">月</button><button class="time-tab" data-period="year">年</button></div></div><div id="trendChart" class="chart-container"></div></div>
+            <div class="card chart-card"><div class="chart-header"><div class="chart-title">业务类型分布</div><span class="chart-sub">近30天累计占比</span></div><div id="pieChart" class="chart-container"></div></div>
+          </section>
+
+          <section class="grid bottom">
+            <div class="card section">
+              <div class="section-title"><div><h3>待办事项</h3><span>按优先级实时推送</span></div><button class="btn ghost">查看全部</button></div>
+              <div class="todo-list">
+                <div class="todo"><i class="dot" style="background:var(--danger);box-shadow:0 0 0 6px rgba(239,68,68,.12)"></i><div><p>锦绣华庭 HT2026003 合同附件待签署</p><span>附件合同 · 今日</span></div><b class="tag danger">签署</b></div>
+                <div class="todo"><i class="dot" style="background:var(--warning);box-shadow:0 0 0 6px rgba(245,158,11,.12)"></i><div><p>翡翠城 HT2026005 预告登记待处理</p><span>商品房预告登记 · 今日</span></div><b class="tag warn">预告</b></div>
+                <div class="todo"><i class="dot"></i><div><p>云顶花园 HT2026007 转移登记待处理</p><span>商品房转移登记 · 昨日</span></div><b class="tag">转移</b></div>
+                <div class="todo"><i class="dot" style="background:var(--success);box-shadow:0 0 0 6px rgba(24,185,120,.12)"></i><div><p>龙湖天街 HT2026010 合同附件待签署</p><span>附件合同 · 本周</span></div><b class="tag ok">查询</b></div>
+              </div>
+            </div>
+            <div class="card section">
+              <div class="section-title"><div><h3>系统通知</h3><span>政策与系统公告</span></div><button class="btn ghost">查看全部</button></div>
+              <div class="mini-list">
+                <div class="mini-item"><div><p>关于优化商品房预告登记流程的通知</p><span>NEW · 2026-05-25</span></div></div>
+                <div class="mini-item"><div><p>附件签署功能升级：新增批量签署支持</p><span>NEW · 2026-05-24</span></div></div>
+                <div class="mini-item"><div><p>商品房转移登记审批时限调整公告</p><span>2026-05-22</span></div></div>
+                <div class="mini-item"><div><p>不动产登记电子证照启用通知</p><span>2026-05-15</span></div></div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="page-view" id="page-contract">
+          <div class="breadcrumb">系统首页 <span>/</span> <b>附件签署</b></div>
+          <section class="card module">
+            <div class="module-head"><div><h2>合同附件签署</h2><p>用于发起合同附件签署业务，查看本人办理的签署办件，并完成附件维护、买受人签字、电子签章合同生成和业务完结。</p></div><button class="btn ghost" onclick="showPage('home')">返回首页</button></div>
+            <div class="tabs"><button class="tab-btn active" data-tab="apply" onclick="activateTab('apply')">1.1.1 签署申请</button><button class="tab-btn" data-tab="query" onclick="activateTab('query')">1.1.2 签署查询</button><button class="tab-btn" data-tab="detail" onclick="activateTab('detail')">签署详情示例</button></div>
+
+            <div class="tab-panel active" id="tab-apply">
+              <div class="tips">查询规则：商品房合同号为必填项且为精确查询；许可证号主号可为空，填写后精确查询；买受人可为空，填写后模糊查询。</div>
+              <div class="form-grid"><div class="field"><label>商品房合同号<b>*</b></label><input id="contractNo" value="HT20260527001" /></div><div class="field"><label>许可证号主号</label><input placeholder="请输入许可证号主号" /></div><div class="field"><label>买受人</label><input placeholder="支持模糊查询" /></div><div class="field"><label>&nbsp;</label><button class="btn primary" onclick="searchContracts()">查询合同</button></div></div>
+              <div class="table-wrap"><table><thead><tr><th>项目名称</th><th>商品房合同号</th><th>签约时间</th><th>买受人</th><th>许可证主号</th><th>区域</th><th>房屋地址</th><th>操作</th></tr></thead><tbody><tr><td>津南云璟花园</td><td>HT20260527001</td><td>2026-05-27</td><td>张某某</td><td>津住建售许字2026第018号</td><td>津南区</td><td>3号楼1单元1201</td><td><span class="link-action" onclick="activateTab('detail')">申请附件签署</span></td></tr><tr><td>海河星城</td><td>HT20260526018</td><td>2026-05-26</td><td>李某某</td><td>津住建售许字2026第012号</td><td>河东区</td><td>6号楼2单元0802</td><td><span class="link-muted">非许可项目不可申请</span></td></tr><tr><td>北辰澜庭</td><td>HT20260525042</td><td>2026-05-25</td><td>王某某</td><td>津住建售许字2026第009号</td><td>北辰区</td><td>12号楼1单元1601</td><td><span class="link-muted">已申请附件签署</span></td></tr><tr><td>生态城观澜府</td><td>HT20260524033</td><td>2026-05-24</td><td>赵某某</td><td>津住建售许字2026第006号</td><td>滨海新区</td><td>8号楼2单元0901</td><td><span class="link-muted">证件类型不支持</span></td></tr></tbody></table></div>
+            </div>
+
+            <div class="tab-panel" id="tab-query">
+              <div class="tips">未完成业务可继续办理；已完结、已删除业务仅能查看；已完结业务可下载带签字带签章完整版合同。</div>
+              <div class="form-grid"><div class="field"><label>商品房合同号<b>*</b></label><input value="HT20260527001" /></div><div class="field"><label>许可证号主号</label><input placeholder="精确查询" /></div><div class="field"><label>买受人</label><input placeholder="模糊查询" /></div><div class="field"><label>状态</label><select><option>全部</option><option>未完成</option><option>已完成</option><option>删除</option></select></div></div>
+              <div style="margin-bottom:16px;"><button class="btn primary">查询办件</button><button class="btn ghost" style="margin-left:8px;">重置</button></div>
+              <div class="table-wrap"><table><thead><tr><th>办件编号</th><th>创建时间</th><th>项目名称</th><th>商品房合同号</th><th>买受人</th><th>房屋地址</th><th>状态</th><th>当前环节</th><th>操作</th></tr></thead><tbody><tr><td>FJQS20260527001</td><td>2026-05-27 09:32</td><td>津南云璟花园</td><td>HT20260527001</td><td>张某某</td><td>3号楼1单元1201</td><td><span class="status warn">未完成</span></td><td>待买受人签字</td><td><span class="link-action" onclick="activateTab('detail')">继续办理</span></td></tr><tr><td>FJQS20260526018</td><td>2026-05-26 14:06</td><td>北辰澜庭</td><td>HT20260525042</td><td>王某某</td><td>12号楼1单元1601</td><td><span class="status ok">已完成</span></td><td>业务完结</td><td><span class="link-action">查看</span> / <span class="link-action">下载合同</span></td></tr><tr><td>FJQS20260524003</td><td>2026-05-24 11:30</td><td>海河星城</td><td>HT20260524003</td><td>刘某某</td><td>2号楼2单元0701</td><td><span class="status gray">删除</span></td><td>已删除</td><td><span class="link-action">查看</span></td></tr></tbody></table></div>
+            </div>
+
+            <div class="tab-panel" id="tab-detail">
+              <div class="detail-grid">
+                <div class="detail-card"><h4>① 合同信息</h4><div class="info-grid"><div class="info-item"><span>商品房合同编号</span><strong>HT20260527001</strong></div><div class="info-item"><span>房屋地址</span><strong>津南云璟花园3号楼1单元1201</strong></div><div class="info-item"><span>签约时间</span><strong>2026-05-27</strong></div><div class="info-item"><span>权利人</span><strong>张某某、陈某某</strong></div><div class="info-item"><span>代理人信息</span><strong>陈某某代理人：陈代理</strong></div><div class="info-item"><span>办理状态</span><strong><span class="status warn">未完成</span></strong></div></div></div>
+                <div class="detail-card"><h4>② 附件信息</h4><div class="tips">附件仅能上传 PDF，单个文件大小限制 5M；其他附件插入位置选择范围为 7-14。</div><div class="upload-grid"><div class="upload-box"><div><strong>小区平面图</strong><span>PDF · ≤5M<br>第6页后插入<br><button class="btn ghost" style="margin-top:10px;">预览</button></span></div></div><div class="upload-box"><div><strong>户型图</strong><span>PDF · ≤5M<br>小区平面图之后<br><button class="btn ghost" style="margin-top:10px;">预览</button></span></div></div><div class="upload-box"><div><strong>添加其他附件</strong><span>插入位置 7-14<br><button class="btn primary" style="margin-top:10px;">添加附件</button></span></div></div></div><div class="attachment-list"><div class="attachment-item"><div><p>其他附件01：车位补充协议.pdf</p><span>已上传 · 3.2M · 插入位置：第8页后</span></div><select><option>8</option><option>7</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select><div><span class="link-action">预览</span> / <span class="link-danger">移除</span></div></div></div><div class="actions"><button class="btn primary">生成完整版合同</button><button class="btn ghost">预览</button><button class="btn ghost">下载</button><button class="btn danger">删除完整版合同</button></div></div>
+                <div class="detail-card"><h4>③ 买受人签字与带签章合同</h4><div class="sign-layout"><div><div class="sign-list"><div class="sign-person"><div><p>张某某｜权利人</p><span>联系电话：138****3265，可现场/短信签署</span></div><div><button class="btn ghost">现场签署</button> <button class="btn ghost">短信签署</button> <span class="status ok">已签署</span></div></div><div class="sign-person"><div><p>陈某某｜存在代理人</p><span>代理人：陈代理，联系电话：无</span></div><div><button class="btn ghost">现场签署</button> <button class="btn disabled" disabled>短信不可用</button> <span class="status warn">待签署</span></div></div></div><div class="actions"><button class="btn primary">生成带签章合同</button><button class="btn ghost">预览</button><button class="btn ghost">下载</button><button class="btn danger">删除</button><button class="btn primary">完成</button></div></div><div class="detail-card" style="box-shadow:none;"><h4>副屏展示流程</h4><div class="screen-flow"><div class="screen-step"><strong>合同预览</strong><span>最短展示20秒并倒计时。</span></div><div class="screen-step"><strong>人脸识别</strong><span>识别成功后进入签名。</span></div><div class="screen-step"><strong>电子签名</strong><span>确认后主屏刷新状态。</span></div></div></div></div></div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="page-view" id="page-notice"><div class="breadcrumb">系统首页 <span>/</span> <b>商品房预告登记</b></div><section class="card module"><div class="module-head"><div><h2>商品房预告登记</h2><p>该页面为后续扩展预留，可继续补充项目选择、房屋选择、申请信息填写、材料上传和提交受理流程。</p></div><button class="btn ghost" onclick="showPage('home')">返回首页</button></div><div class="tips">当前为页面结构示例。</div></section></section>
+        <section class="page-view" id="page-transfer"><div class="breadcrumb">系统首页 <span>/</span> <b>商品房转移登记</b></div><section class="card module"><div class="module-head"><div><h2>商品房转移登记</h2><p>该页面为后续扩展预留，可继续补充合同关联、税费核验、权属材料上传、受理审核和登记结果下载。</p></div><button class="btn ghost" onclick="showPage('home')">返回首页</button></div><div class="tips">当前为页面结构示例。</div></section></section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    const chartData = {
+      week: { x: [], sign: [8, 12, 9, 14, 18, 22, 20], pre: [5, 7, 6, 10, 11, 15, 13], transfer: [4, 5, 7, 9, 10, 12, 11] },
+      month: { x: ['2026.01', '2026.02', '2026.03', '2026.04', '2026.05'], sign: [42, 58, 63, 71, 68], pre: [28, 34, 39, 47, 44], transfer: [23, 29, 35, 42, 40] },
+      year: { x: ['2025.10', '2025.11', '2025.12', '2026.01', '2026.02', '2026.03'], sign: [186, 205, 234, 278, 312, 298], pre: [112, 128, 145, 167, 189, 182], transfer: [98, 107, 124, 146, 168, 159] }
+    };
+
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      chartData.week.x.push(`${d.getMonth() + 1}/${d.getDate()}`);
+    }
+
+    let trendChart = null;
+    let pieChart = null;
+
+    function updateTime() {
+      const el = document.getElementById('headerTime');
+      if (!el) return;
+      const now = new Date();
+      const weekNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const h = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      el.textContent = `${y}-${m}-${d} ${weekNames[now.getDay()]} ${h}:${min}:${s}`;
+    }
+
+    function clearMenuActive() {
+      document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+      document.querySelectorAll('.sub-menu-item').forEach(item => item.classList.remove('active-sub'));
+    }
+
+    function openContractMenu() {
+      document.getElementById('contractSubMenu')?.classList.add('open');
+      document.getElementById('contractArrow')?.classList.add('rotated');
+      document.getElementById('contractParent')?.classList.add('active');
+    }
+
+    function closeContractMenu() {
+      document.getElementById('contractSubMenu')?.classList.remove('open');
+      document.getElementById('contractArrow')?.classList.remove('rotated');
+      document.getElementById('contractParent')?.classList.remove('active');
+    }
+
+    function showPage(pageName) {
+      document.querySelectorAll('.page-view').forEach(page => {
+        page.classList.toggle('active', page.id === `page-${pageName}`);
+      });
+      document.querySelectorAll('.nav button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === pageName);
+      });
+
+      clearMenuActive();
+      if (pageName === 'home') {
+        document.querySelector('[data-menu="home"]')?.classList.add('active');
+        closeContractMenu();
+      } else if (pageName === 'notice') {
+        document.querySelector('[data-menu="notice"]')?.classList.add('active');
+        closeContractMenu();
+      } else if (pageName === 'transfer') {
+        document.querySelector('[data-menu="transfer"]')?.classList.add('active');
+        closeContractMenu();
+      } else if (pageName === 'contract') {
+        openContractMenu();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(resizeCharts, 80);
+    }
+
+    function toggleContractMenu(event) {
+      if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+      const subMenu = document.getElementById('contractSubMenu');
+      const isOpen = subMenu?.classList.contains('open');
+      if (isOpen) closeContractMenu();
+      else openContractMenu();
+    }
+
+    function activateTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('active', panel.id === `tab-${tabName}`));
+      if (tabName === 'query') document.querySelector('[data-sub="query"]')?.classList.add('active-sub');
+      if (tabName === 'apply') document.querySelector('[data-sub="sign"]')?.classList.add('active-sub');
+    }
+
+    function searchContracts() {
+      const contractNo = document.getElementById('contractNo')?.value.trim();
+      if (!contractNo) {
+        alert('商品房合同号为必填项，请输入后再查询。');
+        return;
+      }
+      alert('已按商品房合同号精确查询，并结合许可证号主号、买受人条件展示有效合同。');
+    }
+
+    function initCharts() {
+      if (!window.echarts) {
+        console.warn('ECharts 未加载，图表区域将保留为空。');
+        return;
+      }
+      const trendEl = document.getElementById('trendChart');
+      const pieEl = document.getElementById('pieChart');
+      if (!trendEl || !pieEl) return;
+      trendChart = echarts.init(trendEl);
+      pieChart = echarts.init(pieEl);
+      renderTrend('week');
+      renderPie();
+    }
+
+    function renderTrend(period) {
+      if (!trendChart) return;
+      const d = chartData[period] || chartData.week;
+      trendChart.setOption({
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        legend: { data: ['附件合同签署', '预告登记', '转移登记'], right: 20, top: 4, itemWidth: 18, itemHeight: 10 },
+        grid: { left: '4%', right: '4%', top: '25%', bottom: '8%', containLabel: true },
+        xAxis: { type: 'category', data: d.x, axisTick: { show: false }, axisLine: { lineStyle: { color: '#d8e3f2' } } },
+        yAxis: { type: 'value', name: '业务量（件）', splitLine: { lineStyle: { color: '#edf2f8' } } },
+        series: [
+          { name: '附件合同签署', type: 'bar', data: d.sign, barWidth: '22%', itemStyle: { color: '#1469ff', borderRadius: [5, 5, 0, 0] } },
+          { name: '预告登记', type: 'bar', data: d.pre, barWidth: '22%', itemStyle: { color: '#00a6d6', borderRadius: [5, 5, 0, 0] } },
+          { name: '转移登记', type: 'bar', data: d.transfer, barWidth: '22%', itemStyle: { color: '#625bff', borderRadius: [5, 5, 0, 0] } }
+        ]
+      });
+    }
+
+    function renderPie() {
+      if (!pieChart) return;
+      pieChart.setOption({
+        tooltip: { trigger: 'item', formatter: '{b}: {d}% ({c}件)' },
+        legend: { orient: 'horizontal', right: 18, top: 4, itemWidth: 18, itemHeight: 10 },
+        series: [{
+          name: '业务占比', type: 'pie', radius: ['38%', '62%'], center: ['50%', '56%'],
+          data: [
+            { value: 103, name: '附件合同签署', itemStyle: { color: '#1469ff' } },
+            { value: 67, name: '预告登记', itemStyle: { color: '#00a6d6' } },
+            { value: 58, name: '转移登记', itemStyle: { color: '#625bff' } }
+          ],
+          label: { formatter: '{b}\n{d}%' },
+          emphasis: { scale: true }
+        }]
+      });
+    }
+
+    function resizeCharts() {
+      if (trendChart) trendChart.resize();
+      if (pieChart) pieChart.resize();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('#trendTimeTabs .time-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#trendTimeTabs .time-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderTrend(btn.dataset.period);
+        });
+      });
+      window.addEventListener('resize', resizeCharts);
+    }
+
+    function runSelfTests() {
+      console.assert(typeof window.toggleContractMenu === 'function', '测试失败：toggleContractMenu 应存在于 window');
+      console.assert(typeof window.showPage === 'function', '测试失败：showPage 应存在于 window');
+      console.assert(typeof window.activateTab === 'function', '测试失败：activateTab 应存在于 window');
+      console.assert(document.getElementById('contractSubMenu'), '测试失败：附件合同子菜单应存在');
+      console.assert(document.getElementById('page-home'), '测试失败：首页页面应存在');
+      console.assert(document.getElementById('tab-apply'), '测试失败：签署申请 Tab 应存在');
+    }
+
+    window.showPage = showPage;
+    window.toggleContractMenu = toggleContractMenu;
+    window.activateTab = activateTab;
+    window.searchContracts = searchContracts;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateTime();
+      setInterval(updateTime, 1000);
+      bindEvents();
+      initCharts();
+      runSelfTests();
+    });
+  </script>
+</body>
+</html>

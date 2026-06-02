@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>开发商申请系统 | 附件签署</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "SimSun", "Segoe UI", Tahoma, sans-serif;
+            background: #e8edf3;
+            color: #333;
+            font-size: 13px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a3a6b 0%, #2a5da8 100%);
+            color: #fff;
+            padding: 0 24px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+        }
+
+        .header .logo { width: 32px; height: 32px; background: rgba(255,255,255,0.2); border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-right: 14px; font-size: 18px; }
+        .header .title { font-size: 18px; font-weight: 600; letter-spacing: 2px; }
+        .header .breadcrumb { margin-left: auto; font-size: 12px; opacity: 0.85; }
+        .header .breadcrumb span { margin: 0 6px; opacity: 0.5; }
+        .header .nav-right { margin-left: auto; display: flex; align-items: center; gap: 24px; font-size: 13px; }
+        .header .nav-right .user-info { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 4px 10px; border-radius: 4px; transition: background 0.2s; }
+        .header .nav-right .user-info:hover { background: rgba(255,255,255,0.15); }
+        .header .nav-right .user-avatar { width: 28px; height: 28px; background: rgba(255,255,255,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .header .nav-right .datetime { opacity: 0.8; font-size: 12px; }
+        .header .nav-right .msg-icon { position: relative; cursor: pointer; padding: 4px; border-radius: 4px; }
+        .header .nav-right .msg-icon:hover { background: rgba(255,255,255,0.15); }
+        .header .nav-right .msg-badge { position: absolute; top: 0; right: 0; width: 8px; height: 8px; background: #e74c3c; border-radius: 50%; border: 1px solid #1a3a6b; }
+
+        .main-layout { display: flex; flex: 1; }
+        .sidebar { width: 220px; background: #fff; box-shadow: 2px 0 6px rgba(0,0,0,0.06); flex-shrink: 0; }
+        .sidebar .menu-group { padding: 8px 0; }
+        .sidebar .menu-group-title { padding: 10px 20px 6px; font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 1px; }
+        .sidebar .menu-item { display: flex; align-items: center; gap: 10px; padding: 11px 20px; color: #555; cursor: pointer; transition: all 0.2s; border-left: 3px solid transparent; font-size: 13px; }
+        .sidebar .menu-item:hover { background: #f0f5ff; color: #2a5da8; }
+        .sidebar .menu-item.active { background: #f0f5ff; color: #2a5da8; border-left-color: #2a5da8; font-weight: 600; }
+        .sidebar .menu-item .menu-icon { font-size: 16px; width: 22px; text-align: center; }
+        .sidebar .sub-menu { list-style: none; padding-left: 0; margin: 0; background: #fefefe; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+        .sidebar .sub-menu.open { max-height: 140px; }
+        .sidebar .sub-menu .sub-menu-item { display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 46px; color: #5a5a5a; cursor: pointer; transition: all 0.2s; font-size: 12.5px; border-left: 3px solid transparent; }
+        .sidebar .sub-menu .sub-menu-item:hover { background: #f0f5ff; color: #2a5da8; }
+        .sidebar .sub-menu .sub-menu-item.active-sub { background: #eef3fe; color: #2a5da8; border-left-color: #2a5da8; font-weight: 500; }
+        .menu-parent { justify-content: space-between; }
+        .menu-parent .arrow { margin-left: auto; font-size: 12px; transition: transform 0.2s; }
+        .menu-parent .arrow.rotated { transform: rotate(90deg); }
+        .sidebar .menu-divider { height: 1px; background: #f0f0f0; margin: 4px 16px; }
+
+        .content-area { flex: 1; padding: 20px 24px; overflow-y: auto; }
+        .section-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 24px; overflow: hidden; }
+        .card-header { background: #f5f7fa; border-bottom: 1px solid #e4e7ed; padding: 14px 20px; }
+        .card-header h3 { font-size: 15px; font-weight: 600; color: #1a3a6b; display: flex; align-items: center; gap: 8px; }
+        .card-header h3::before { content: ""; display: inline-block; width: 3px; height: 14px; background: #2a5da8; border-radius: 2px; }
+        .card-body { padding: 20px; }
+
+        .two-columns { display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; }
+        .two-columns .attach-area { flex: 1; min-width: 180px; margin-bottom: 0; padding: 12px 12px; }
+        .attach-area { border: 1px dashed #dcdfe6; border-radius: 8px; padding: 12px 14px; background: #fafbfc; }
+        .attach-title { font-weight: 600; margin-bottom: 8px; color: #1a3a6b; font-size: 12px; }
+        .file-list { margin-bottom: 8px; min-height: 40px; }
+        .file-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #eee; }
+        .file-info { display: flex; align-items: center; gap: 8px; flex: 1; font-size: 12px; }
+        .file-preview { color: #2a5da8; cursor: pointer; text-decoration: underline; font-size: 12px; }
+        .btn-icon { background: none; border: none; cursor: pointer; color: #999; font-size: 14px; padding: 2px 4px; }
+        .btn-icon:hover { color: #e74c3c; }
+        .insert-select { width: 70px; padding: 2px 4px; border-radius: 4px; border: 1px solid #dcdfe6; font-size: 11px; }
+        .btn-sm { background: #fff; border: 1px solid #dcdfe6; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 11px; }
+        .btn-sm:hover { border-color: #2a5da8; color: #2a5da8; }
+
+        .btn-primary { background: linear-gradient(135deg, #2a5da8, #1a4e96); color: #fff; border: none; padding: 6px 18px; border-radius: 6px; cursor: pointer; margin-right: 12px; font-size: 13px; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-outline { background: #fff; border: 1px solid #2a5da8; color: #2a5da8; padding: 6px 18px; border-radius: 6px; cursor: pointer; margin-right: 12px; font-size: 13px; }
+        .btn-outline:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* 表格样式 */
+        .signer-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; border-radius: 12px; overflow: hidden; }
+        .signer-table th { background: #f5f7fa; padding: 12px 12px; text-align: center; font-weight: 600; color: #555; font-size: 12px; border-bottom: 1px solid #e4e7ed; }
+        .signer-table td { padding: 10px 12px; text-align: center; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+        .signer-table tr:hover { background: #f8fafe; }
+        .signer-table input { width: 100%; padding: 6px 8px; border: 1px solid #dcdfe6; border-radius: 6px; font-size: 12px; text-align: center; }
+        .signer-table input:disabled { background: #f5f5f5; color: #666; }
+        
+        /* 签字按钮组 - 两个独立按钮 */
+        .sign-buttons { display: flex; gap: 12px; justify-content: flex-start; flex-wrap: nowrap; white-space: nowrap; }
+        .sign-buttons button { white-space: nowrap; }
+        .sign-btn-onsite { background: linear-gradient(135deg, #2a5da8, #1a4e96); color: #fff; border: none; padding: 5px 16px; border-radius: 20px; cursor: pointer; font-size: 12px; transition: all 0.2s; }
+        .sign-btn-onsite:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(42,93,168,0.3); }
+        .sign-btn-sms { background: linear-gradient(135deg, #27ae60, #1e8449); color: #fff; border: none; padding: 5px 16px; border-radius: 20px; cursor: pointer; font-size: 12px; transition: all 0.2s; }
+        .sign-btn-sms:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(39,174,96,0.3); }
+        .sign-btn-disabled { background: #ccc; cursor: not-allowed; transform: none; }
+        .sign-btn-disabled:hover { transform: none; box-shadow: none; }
+        
+        .sign-status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+        .sign-status-badge.signed { background: #e8f5e9; color: #2e7d32; }
+        .sign-status-badge.unsigned { background: #fff3e0; color: #e67e22; }
+        .sign-date-text { font-size: 11px; color: #666; }
+
+        .toast { position: fixed; top: 65px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 6px; z-index: 9999; opacity: 0; transition: 0.3s; pointer-events: none; }
+        .toast.show { opacity: 1; }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; align-items: center; justify-content: center; }
+        .modal-overlay.show { display: flex; }
+        .modal { background: #fff; border-radius: 12px; width: 80%; max-width: 800px; max-height: 80vh; overflow: auto; padding: 20px; }
+        @media (max-width: 768px) { .sidebar { display: none; } .two-columns { flex-direction: column; } .signer-table { font-size: 11px; } .signer-table th, .signer-table td { padding: 6px 4px; } .sign-buttons { flex-direction: column; gap: 6px; } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">🏛️</div>
+    <div class="title">开发商申请系统</div>
+    <div class="breadcrumb">首页 <span>›</span> 附件合同 <span>›</span> 附件签署</div>
+    <div class="nav-right">
+        <div class="datetime" id="headerTime"></div>
+        <div class="msg-icon">🔔<div class="msg-badge"></div></div>
+        <div class="user-info"><div class="user-avatar">👤</div><span>中海时光之境</span></div>
+    </div>
+</div>
+
+<div class="main-layout">
+    <div class="sidebar">
+        <div class="menu-group"><div class="menu-group-title">业务办理</div>
+            <div class="menu-item" onclick="goHome()"><span class="menu-icon">🏠</span><span>首页</span></div>
+            <div class="menu-item menu-parent" id="contractParent"><span class="menu-icon">📎</span><span>附件合同</span><span class="arrow">▶</span></div>
+            <ul class="sub-menu" id="contractSubMenu">
+                <li class="sub-menu-item" onclick="goQuery()"><span class="sub-menu-icon">🔍</span><span>附件查询</span></li>
+                <li class="sub-menu-item active-sub"><span class="sub-menu-icon">✍️</span><span>附件签署</span></li>
+            </ul>
+            <div class="menu-item"><span class="menu-icon">📋</span><span>商品房预告登记</span></div>
+            <div class="menu-item"><span class="menu-icon">🔄</span><span>商品房转移登记</span></div>
+        </div>
+        <div class="menu-divider"></div>
+        <div class="menu-group"><div class="menu-group-title">系统管理</div>
+            <div class="menu-item"><span class="menu-icon">📊</span><span>业务统计</span></div>
+            <div class="menu-item"><span class="menu-icon">⚙️</span><span>系统设置</span></div>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <!-- 附件信息模块 -->
+        <div class="section-card" id="attachSection">
+            <div class="card-header"><h3>附件信息</h3></div>
+            <div class="card-body">
+                <div class="two-columns">
+                    <div class="attach-area" id="plotPlanArea">
+                        <div class="attach-title">📐 小区平面图（PDF ≤5M）</div>
+                        <div id="plotPlanList" class="file-list"></div>
+                        <input type="file" id="plotPlanInput" accept=".pdf" style="display:none" />
+                        <button class="btn-sm" id="uploadPlotBtn">+ 上传平面图</button>
+                    </div>
+                    <div class="attach-area" id="housePlanArea">
+                        <div class="attach-title">🏠 户型图（PDF ≤5M）</div>
+                        <div id="housePlanList" class="file-list"></div>
+                        <input type="file" id="housePlanInput" accept=".pdf" style="display:none" />
+                        <button class="btn-sm" id="uploadHouseBtn">+ 上传户型图</button>
+                    </div>
+                </div>
+                <div class="attach-area" style="margin-top: 20px;">
+                    <div class="attach-title">📎 其他附件</div>
+                    <div id="otherAttachList"></div>
+                    <button class="btn-sm" id="addOtherAttachBtn" style="margin-top:8px;">+ 添加其他附件</button>
+                </div>
+                <div style="margin: 20px 0 0 0; display: flex; gap:12px; flex-wrap:wrap;">
+                    <button class="btn-primary" id="genFullBtn">📄 生成完整版合同</button>
+                    <button class="btn-outline" id="delFullBtn" disabled>🗑️ 删除完整版合同</button>
+                    <button class="btn-outline" id="previewFullBtn" disabled>👁️ 预览完整版合同</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 权利人签字模块 - 表格形式，按钮签署 -->
+        <div class="section-card" id="signSection">
+            <div class="card-header"><h3>权利人签字 & 带签字签章合同</h3></div>
+            <div class="card-body">
+                <table class="signer-table" id="signerTable">
+                    <thead>
+                        <tr>
+                            <th style="width:10%">姓名</th>
+                            <th style="width:10%">证件类型</th>
+                            <th style="width:18%">证件号码</th>
+                            <th style="width:14%">联系电话</th>
+                            <th style="width:18%">签字方式</th>
+                            <th style="width:12%">签署状态</th>
+                            <th style="width:18%">签署日期</th>
+                        </tr>
+                    </thead>
+                    <tbody id="signerTableBody"></tbody>
+                </table>
+                <div style="margin: 20px 0; display: flex; gap:12px; flex-wrap:wrap;">
+                    <button class="btn-primary" id="genSignedBtn" disabled>📄 生成带签字带签章完整版合同</button>
+                    <button class="btn-outline" id="delSignedBtn" disabled>🗑️ 删除带签字带签章合同</button>
+                    <button class="btn-outline" id="previewSignedBtn" disabled>👁️ 预览带签章合同</button>
+                    <button class="btn-outline" id="downloadSignedBtn" disabled>⬇️ 下载带签章合同</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="previewModal"><div class="modal"><h3>合同预览</h3><pre id="previewContent" style="white-space:pre-wrap; margin-top:12px;"></pre><button onclick="closePreview()">关闭</button></div></div>
+
+<script>
+    // 合同基本信息
+    let contractData = { contractNo: "HT2026002", address: "高新区科技路88号锦绣华庭1幢2单元301室" };
+    
+    // 权利人数据 - 表格形式
+    let rightHolders = [
+        { id: 1, name: "李明", idType: "身份证", idNo: "410***************", phone: "13800000001", signed: false, method: "onsite", signDate: "" },
+        { id: 2, name: "王芳", idType: "身份证", idNo: "410***************", phone: "13900000002", signed: false, method: "onsite", signDate: "" }
+    ];
+    
+    let attachments = { plotPlan: null, housePlan: null, others: [] };
+    let fullContractGenerated = false;
+    let signedContractGenerated = false;
+    let isCompleted = false;
+
+    function showToast(msg) { let t = document.getElementById('toast'); t.innerText = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+    function goHome() { window.location.href = '首页.html'; }
+    function goQuery() { window.location.href = '商品房合同查询.html'; }
+    function updateTime() { document.getElementById('headerTime').innerText = new Date().toLocaleString(); }
+    setInterval(updateTime, 1000); updateTime();
+
+    // 上传相关函数
+    function setupUpload(btnId, inputId, onUpload) {
+        const btn = document.getElementById(btnId), input = document.getElementById(inputId);
+        btn.onclick = () => input.click();
+        input.onchange = (e) => {
+            if (isCompleted) { showToast("业务已完结，不可修改"); return; }
+            if (fullContractGenerated && !signedContractGenerated) { showToast("已生成完整版合同，不可修改附件"); return; }
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.type !== 'application/pdf') { showToast("仅支持PDF格式"); return; }
+            if (file.size > 5 * 1024 * 1024) { showToast("文件大小不能超过5M"); return; }
+            const reader = new FileReader();
+            reader.onload = (ev) => { onUpload(file, ev.target.result); input.value = ''; };
+            reader.readAsDataURL(file);
+        };
+    }
+    function renderAttach() {
+        const plotDiv = document.getElementById('plotPlanList');
+        if (attachments.plotPlan) plotDiv.innerHTML = `<div class="file-item"><div class="file-info"><span class="file-preview" onclick="previewFile('${attachments.plotPlan.dataUrl}')">${attachments.plotPlan.name}</span></div><button class="btn-icon" onclick="removePlot()">🗑️</button></div>`;
+        else plotDiv.innerHTML = '<div style="color:#999; font-size:12px;">未上传</div>';
+        const houseDiv = document.getElementById('housePlanList');
+        if (attachments.housePlan) houseDiv.innerHTML = `<div class="file-item"><div class="file-info"><span class="file-preview" onclick="previewFile('${attachments.housePlan.dataUrl}')">${attachments.housePlan.name}</span></div><button class="btn-icon" onclick="removeHouse()">🗑️</button></div>`;
+        else houseDiv.innerHTML = '<div style="color:#999; font-size:12px;">未上传</div>';
+        const otherDiv = document.getElementById('otherAttachList');
+        if (attachments.others.length === 0) otherDiv.innerHTML = '<div style="color:#999; font-size:12px;">暂无其他附件</div>';
+        else {
+            otherDiv.innerHTML = attachments.others.map((att, idx) => `
+                <div class="file-item"><div class="file-info"><span class="file-preview" onclick="previewFile('${att.dataUrl}')">${att.name}</span>
+                <span>插入位置: <select class="insert-select" data-idx="${idx}" ${fullContractGenerated && !signedContractGenerated ? 'disabled' : ''} onchange="changeInsertPos(${idx}, this.value)">${Array.from({length:8},(_,i)=>7+i).map(v=>`<option ${att.insertPos==v?'selected':''}>${v}</option>`).join('')}</select></span></div>
+                <button class="btn-icon" onclick="removeOther(${idx})" ${fullContractGenerated && !signedContractGenerated ? 'disabled' : ''}>🗑️</button></div>`).join('');
+            document.querySelectorAll('.insert-select').forEach(sel => sel.onchange = (e) => changeInsertPos(parseInt(e.target.dataset.idx), e.target.value));
+        }
+        const allOthersValid = attachments.others.length === 0 || (attachments.others.length > 0 && attachments.others.every(a => a.file && a.insertPos >=7 && a.insertPos <=14));
+        document.getElementById('addOtherAttachBtn').disabled = (!allOthersValid && attachments.others.length>0) || (fullContractGenerated && !signedContractGenerated) || isCompleted;
+    }
+    function previewFile(dataUrl) { window.open(dataUrl, '_blank'); }
+    function removePlot() { if (!canEdit()) return; attachments.plotPlan = null; renderAttach(); refreshButtons(); }
+    function removeHouse() { if (!canEdit()) return; attachments.housePlan = null; renderAttach(); refreshButtons(); }
+    function removeOther(idx) { if (!canEdit()) return; attachments.others.splice(idx,1); renderAttach(); refreshButtons(); }
+    function changeInsertPos(idx, pos) { if (!canEdit()) return; attachments.others[idx].insertPos = parseInt(pos); renderAttach(); refreshButtons(); }
+    function canEdit() { return !isCompleted && !(fullContractGenerated && !signedContractGenerated); }
+    setupUpload('uploadPlotBtn','plotPlanInput',(f,data)=>{ attachments.plotPlan = { name:f.name, dataUrl:data, file:f }; renderAttach(); refreshButtons(); });
+    setupUpload('uploadHouseBtn','housePlanInput',(f,data)=>{ attachments.housePlan = { name:f.name, dataUrl:data, file:f }; renderAttach(); refreshButtons(); });
+    document.getElementById('addOtherAttachBtn').onclick = () => {
+        if (!canEdit()) { showToast("当前状态不可添加附件"); return; }
+        const lastValid = attachments.others.length === 0 || attachments.others.every(a=>a.file && a.insertPos>=7 && a.insertPos<=14);
+        if (attachments.others.length > 0 && !lastValid) { showToast("请先完善已有附件的文件及插入位置"); return; }
+        const input = document.createElement('input'); input.type='file'; input.accept='.pdf';
+        input.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.type !== 'application/pdf') { showToast("仅支持PDF"); return; }
+            if (file.size > 5*1024*1024) { showToast("文件≤5M"); return; }
+            const reader = new FileReader();
+            reader.onload = (ev) => { attachments.others.push({ name:file.name, dataUrl:ev.target.result, file:file, insertPos:7 }); renderAttach(); refreshButtons(); };
+            reader.readAsDataURL(file);
+        };
+        input.click();
+    };
+    
+    function generateFullContract() {
+        if (!attachments.plotPlan || !attachments.housePlan) { showToast("请先上传小区平面图和户型图"); return; }
+        if (attachments.others.some(o => !o.file)) { showToast("请完善其他附件文件"); return; }
+        fullContractGenerated = true;
+        showToast("完整版合同已生成（无签章）");
+        refreshButtons();
+    }
+    function deleteFullContract() { fullContractGenerated = false; showToast("完整版合同已删除，附件可重新编辑"); refreshButtons(); }
+
+    // 签署函数 - 点击按钮后直接签署，自动生成日期
+    function signHolder(holderId, method) {
+        if (isCompleted) { showToast("业务已完结"); return; }
+        if (fullContractGenerated && !signedContractGenerated) { showToast("已生成完整版合同，不可修改签署信息"); return; }
+        const holder = rightHolders.find(h => h.id === holderId);
+        if (!holder) return;
+        if (holder.signed) { showToast("该权利人已完成签署"); return; }
+        
+        // 获取联系电话
+        const phoneInput = document.getElementById(`phone_${holder.id}`);
+        const phone = phoneInput?.value.trim();
+        if (!phone) { showToast(`请输入 ${holder.name} 的联系电话`); return; }
+        
+        // 短信签署时模拟发送短信
+        if (method === 'sms') {
+            showToast(`短信验证码已发送至 ${phone}，模拟签署成功`);
+        }
+        
+        // 自动生成签字日期时间
+        const now = new Date();
+        const signDate = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+        
+        holder.signed = true;
+        holder.method = method;
+        holder.signDate = signDate;
+        holder.phone = phone;
+        
+        renderSignerTable();
+        refreshButtons();
+        showToast(`${holder.name} 签署成功！`);
+    }
+
+    // 渲染权利人表格（使用按钮代替单选）
+    function renderSignerTable() {
+        const tbody = document.getElementById('signerTableBody');
+        const disabled = isCompleted || (fullContractGenerated && !signedContractGenerated);
+        
+        tbody.innerHTML = rightHolders.map(holder => {
+            const isSigned = holder.signed;
+            const btnDisabled = disabled || isSigned;
+            return `
+            <tr>
+                <td>${escapeHtml(holder.name)}</td>
+                <td>${escapeHtml(holder.idType)}</td>
+                <td>${escapeHtml(holder.idNo)}</td>
+                <td><input type="tel" id="phone_${holder.id}" value="${escapeHtml(holder.phone || '')}" placeholder="请输入" ${btnDisabled ? 'disabled' : ''}></td>
+                <td>
+                    <div class="sign-buttons">
+                        <button class="sign-btn-onsite ${btnDisabled ? 'sign-btn-disabled' : ''}" 
+                            ${btnDisabled ? 'disabled' : ''} 
+                            onclick="signHolder(${holder.id}, 'onsite')">✍️ 现场签署</button>
+                        <button class="sign-btn-sms ${btnDisabled ? 'sign-btn-disabled' : ''}" 
+                            ${btnDisabled ? 'disabled' : ''} 
+                            onclick="signHolder(${holder.id}, 'sms')">📱 短信签署</button>
+                    </div>
+                </td>
+                <td><span class="sign-status-badge ${isSigned ? 'signed' : 'unsigned'}">${isSigned ? '已签署' : '待签署'}</span></td>
+                <td class="sign-date-text">${isSigned ? holder.signDate : '—'}</td>
+            </tr>
+        `}).join('');
+    }
+    
+    function allHoldersSigned() {
+        return rightHolders.length > 0 && rightHolders.every(h => h.signed === true);
+    }
+    
+    function generateSignedContract() {
+        if (!fullContractGenerated) { showToast("请先生成完整版合同"); return; }
+        if (!allHoldersSigned()) { showToast("请所有权利人完成签署"); return; }
+        signedContractGenerated = true;
+        showToast("带签字签章完整版合同已生成（电子章在左下，电子签名在右下）");
+        refreshButtons();
+    }
+    
+    function deleteSignedContract() {
+        signedContractGenerated = false;
+        fullContractGenerated = false;
+        rightHolders.forEach(h => {
+            h.signed = false;
+            h.method = "onsite";
+            h.signDate = "";
+        });
+        renderSignerTable();
+        showToast("已删除带签字签章合同，所有签字已作废，附件可重新编辑");
+        refreshButtons();
+    }
+    
+    function previewContract(withSign) {
+        let content = `【商品房买卖合同${withSign ? '(带签字签章)' : '(完整版无签章)'}】\n合同编号：${contractData.contractNo}\n房屋地址：${contractData.address}\n权利人：${rightHolders.map(h=>h.name).join('、')}\n附件：小区平面图、户型图、其他附件若干\n`;
+        if (withSign && allHoldersSigned()) {
+            content += `\n电子签章：每页左下角（模拟）\n电子签名：每页右下角（模拟）\n签署人信息：\n`;
+            rightHolders.forEach(h => {
+                content += `  - ${h.name} (${h.method === 'onsite' ? '现场签署' : '短信签署'}) 签署时间：${h.signDate}\n`;
+            });
+        }
+        document.getElementById('previewContent').innerText = content;
+        document.getElementById('previewModal').classList.add('show');
+    }
+    
+    function downloadContract(withSign) {
+        let content = `【商品房买卖合同${withSign ? '(带签字签章)' : '(完整版无签章)'}】\n生成时间：${new Date().toLocaleString()}\n合同编号：${contractData.contractNo}\n房屋地址：${contractData.address}\n权利人：${rightHolders.map(h=>h.name).join('、')}\n签署状态：${allHoldersSigned() ? '已全部签署' : '部分签署'}`;
+        const blob = new Blob([content], {type:'text/plain'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${contractData.contractNo}_合同${withSign?'_带签章':''}.txt`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("下载开始");
+    }
+    
+    function completeBusiness() {
+        if (!signedContractGenerated) { showToast("请先生成带签字签章完整版合同"); return; }
+        isCompleted = true;
+        showToast("业务已办结，所有信息仅可查看");
+        refreshButtons();
+        renderSignerTable();
+        renderAttach();
+    }
+    
+    function refreshButtons() {
+        const canEditAtt = !isCompleted && !(fullContractGenerated && !signedContractGenerated);
+        document.getElementById('genFullBtn').disabled = isCompleted || fullContractGenerated || signedContractGenerated;
+        document.getElementById('delFullBtn').disabled = isCompleted || !fullContractGenerated || signedContractGenerated;
+        document.getElementById('previewFullBtn').disabled = !fullContractGenerated;
+        document.getElementById('genSignedBtn').disabled = isCompleted || !fullContractGenerated || !allHoldersSigned() || signedContractGenerated;
+        document.getElementById('delSignedBtn').disabled = isCompleted || !signedContractGenerated;
+        document.getElementById('previewSignedBtn').disabled = !signedContractGenerated;
+        document.getElementById('downloadSignedBtn').disabled = !signedContractGenerated;
+        document.querySelectorAll('#uploadPlotBtn,#uploadHouseBtn,#addOtherAttachBtn').forEach(btn => btn.disabled = !canEditAtt);
+    }
+    
+    function escapeHtml(str) { if(!str) return ''; return String(str).replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    
+    // 绑定按钮事件
+    document.getElementById('genFullBtn').onclick = generateFullContract;
+    document.getElementById('delFullBtn').onclick = deleteFullContract;
+    document.getElementById('previewFullBtn').onclick = () => previewContract(false);
+    document.getElementById('genSignedBtn').onclick = generateSignedContract;
+    document.getElementById('delSignedBtn').onclick = deleteSignedContract;
+    document.getElementById('previewSignedBtn').onclick = () => previewContract(true);
+    document.getElementById('downloadSignedBtn').onclick = () => downloadContract(true);
+    window.closePreview = () => document.getElementById('previewModal').classList.remove('show');
+    
+    // 初始化
+    renderAttach();
+    renderSignerTable();
+    refreshButtons();
+    
+    // 菜单折叠
+    const parentMenu = document.getElementById('contractParent'), subMenu = document.getElementById('contractSubMenu'), arrow = parentMenu?.querySelector('.arrow');
+    if(parentMenu) parentMenu.addEventListener('click', (e) => { e.stopPropagation(); subMenu?.classList.toggle('open'); arrow?.classList.toggle('rotated'); });
+    subMenu?.classList.add('open'); arrow?.classList.add('rotated'); parentMenu?.classList.add('active');
+</script>
+</body>
+</html>
